@@ -2,330 +2,398 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FBF6EC">
-  <title>我们的小站</title>
+  <title>我们的小站 · 手账本</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
-  <!-- 手写楷体：霞鹜文楷（开源字体）。加载失败时自动退回系统楷体，不影响使用 -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
-  <style>
-    :root {
-      --paper: #FBF6EC;        /* 奶油纸底 */
-      --card: #FFFDF6;         /* 卡片纸 */
-      --sticky: #F9EDCB;       /* 便利贴黄 */
-      --ink: #53453B;          /* 墨棕（正文）*/
-      --ink-soft: #7C6B5D;     /* 淡墨（次要文字）*/
-      --rose: #C98277;         /* 干玫瑰（主点缀）*/
-      --rose-deep: #A5654F;    /* 深玫瑰（小字也够清晰）*/
-      --mist: #4E6B7C;         /* 雾蓝（日期章）*/
-      --tape-blue: rgba(158, 183, 196, .55);
-      --tape-yellow: rgba(233, 205, 140, .65);
-      --tape-rose: rgba(224, 164, 152, .5);
-      --shadow: 0 2px 12px rgba(90, 74, 63, .08);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { -webkit-text-size-adjust: 100%; }
-
-    body {
-      font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', 'DFKai-SB', serif;
-      background: var(--paper);
-      color: var(--ink);
-      line-height: 1.9;
-    }
-
-    /* 纸张颗粒感（很淡的一层噪点）*/
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: .03;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
-    }
-
-    .book {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: clamp(22px, 5vw, 44px) clamp(18px, 5vw, 30px) 70px;
-    }
-
-    /* ── 日记抬头 ─────────────────────── */
-    .today-line {
-      text-align: center;
-      color: var(--ink-soft);
-      font-size: .95rem;
-      letter-spacing: .18em;
-    }
-
-    /* ── 天数 ─────────────────────────── */
-    .hero { text-align: center; padding: 30px 0 0; }
-    .hero-lead { font-size: 1.18rem; }
-    .day-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 12px;
-    }
-    .day-number {
-      font-size: clamp(5.6rem, 30vw, 9.5rem);
-      font-weight: 700;
-      line-height: 1.08;
-      color: var(--ink);
-    }
-    .day-unit {
-      font-size: clamp(1.6rem, 6vw, 2.1rem);
-      color: var(--rose-deep);
-    }
-    .wave {
-      display: block;
-      margin: 6px auto 0;
-      color: var(--rose);
-    }
-    .hero-since {
-      margin-top: 16px;
-      color: var(--ink-soft);
-      font-size: .98rem;
-      letter-spacing: .06em;
-    }
-    .motto {
-      margin-top: 26px;
-      font-size: 1.02rem;
-      opacity: .88;
-    }
-
-    /* ── 纪念日便利贴 ─────────────────── */
-    .sticky {
-      position: relative;
-      max-width: 420px;
-      margin: 48px auto 0;
-      background: var(--sticky);
-      padding: 18px 22px 15px;
-      border-radius: 2px;
-      transform: rotate(-1.4deg);
-      box-shadow: var(--shadow);
-      text-align: center;
-      font-size: 1.05rem;
-    }
-    .sticky.is-today { color: var(--rose-deep); }
-
-    /* 和纸胶带（贴在纸片顶上）*/
-    .tape {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      width: 88px;
-      height: 26px;
-      transform: translateX(-50%) rotate(-3deg);
-      background: var(--tape-blue);
-    }
-
-    /* ── 章节标题 ─────────────────────── */
-    .chapter {
-      margin: 66px 0 28px;
-      font-size: 1.5rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .chapter::after {
-      content: "";
-      flex: 1;
-      height: 2px;
-      border-radius: 2px;
-      opacity: .55;
-      background: repeating-linear-gradient(90deg, var(--rose) 0 8px, transparent 8px 16px);
-    }
-
-    /* ── 时间轴卡片 ───────────────────── */
-    .timeline {
-      list-style: none;
-      display: grid;
-      gap: 28px;
-    }
-    .card {
-      position: relative;
-      background: var(--card);
-      border: 1px solid rgba(90, 74, 63, .08);
-      border-radius: 8px;
-      padding: 22px 20px 18px;
-      box-shadow: var(--shadow);
-    }
-    .card:nth-child(odd)  { transform: rotate(-.5deg); }
-    .card:nth-child(even) { transform: rotate(.5deg); }
-    .card:nth-child(odd)  .tape { background: var(--tape-rose); transform: translateX(-50%) rotate(-4deg); }
-    .card:nth-child(even) .tape { background: var(--tape-yellow); transform: translateX(-50%) rotate(2deg); }
-    .card h3 {
-      font-size: 1.18rem;
-      padding-right: 72px;
-      margin-bottom: 4px;
-    }
-    .card p {
-      font-size: .96rem;
-      color: var(--ink-soft);
-    }
-    .stamp {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      font-size: .74rem;
-      line-height: 1.5;
-      text-align: center;
-      letter-spacing: .1em;
-      color: var(--mist);
-      border: 1.3px solid rgba(78, 107, 124, .5);
-      border-radius: 4px;
-      padding: 2px 8px;
-      transform: rotate(3deg);
-    }
-
-    /* ── 页脚 ─────────────────────────── */
-    .footer {
-      margin-top: 76px;
-      text-align: center;
-      color: var(--ink-soft);
-      font-size: .92rem;
-    }
-    .footer .wave { margin: 0 auto 18px; }
-    .footer-hearts { color: var(--rose-deep); }
-    .footer-next { margin-top: 6px; font-size: .88rem; opacity: .8; }
-
-    @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css?v=20261227d">
 </head>
 <body>
-  <main class="book">
-    <p class="today-line" id="todayLine"></p>
 
-    <section class="hero">
-      <p class="hero-lead">今天是我们在一起的</p>
-      <div class="day-row">
-        <span class="day-number" id="dayNumber">0</span>
-        <span class="day-unit">天</span>
+  <!-- ══ 封面暗号锁（保护私密照片、账本与悄悄话） ══ -->
+  <div class="lock-overlay" id="lockOverlay" hidden>
+    <div class="lock-book">
+      <div class="lock-spine" aria-hidden="true"></div>
+      <span class="tape lock-tape" aria-hidden="true"></span>
+      <p class="lock-sub" id="lockDate"></p>
+      <h1 class="lock-title">我们的小站</h1>
+      <p class="lock-names" id="lockNames">小方 ♥ 阿威</p>
+      <div class="lock-divider" aria-hidden="true">✦ ✦ ✦</div>
+      <p class="lock-hint" id="lockHint">输入我们的专属暗号，翻开手账本</p>
+      <form class="lock-form" id="lockForm" autocomplete="off">
+        <input
+          type="password"
+          id="lockInput"
+          class="lock-input"
+          inputmode="numeric"
+          placeholder="请输入暗号…"
+          maxlength="20"
+          required
+        >
+        <button type="submit" class="btn-primary lock-btn">翻开手账</button>
+      </form>
+      <p class="lock-error" id="lockError" role="alert"></p>
+      <p class="lock-remember">验证通过后，本设备将记住 30 天</p>
+    </div>
+  </div>
+
+  <!-- ══ 主手账界面 ══ -->
+  <div class="app-shell" id="appShell" hidden>
+    <!-- 顶部状态与桌面端索引标签 -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-mini">
+          <span class="brand-icon">📖</span>
+          <span class="brand-text" id="brandText">我们的小站</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="status-pill" id="syncBadge" title="点击查看同步状态或备份">
+            <span class="status-dot"></span>
+            <span id="syncBadgeText">本地手账模式</span>
+          </button>
+          <button type="button" class="icon-btn" id="lockNowBtn" title="合上手账（重新锁定）" hidden>🔒</button>
+        </div>
       </div>
-      <svg class="wave" width="180" height="12" viewBox="0 0 180 12" aria-hidden="true">
-        <path d="M2 8 Q 14 2, 26 8 T 50 8 T 74 8 T 98 8 T 122 8 T 146 8 T 170 8"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <p class="hero-since" id="sinceLine"></p>
-      <p class="motto" id="mottoLine"></p>
-    </section>
+    </header>
 
-    <aside class="sticky">
-      <span class="tape" aria-hidden="true"></span>
-      <p id="annivLine"></p>
-    </aside>
+    <!-- 手账分册索引导航（桌面端吸顶居中、移动端固定在屏幕底部） -->
+    <nav class="tab-nav" id="tabNav" aria-label="手账分册">
+      <button type="button" class="tab-btn is-active" data-tab="home">
+        <span class="tab-ico">📖</span>
+        <span class="tab-lbl">首页</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="travel">
+        <span class="tab-ico">🗺️</span>
+        <span class="tab-lbl">足迹</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="wishes">
+        <span class="tab-ico">✨</span>
+        <span class="tab-lbl">心愿</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="money">
+        <span class="tab-ico">💰</span>
+        <span class="tab-lbl">记账</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="box">
+        <span class="tab-ico">💌</span>
+        <span class="tab-lbl">杂货铺</span>
+      </button>
+    </nav>
 
-    <section>
-      <h2 class="chapter">我们的小事</h2>
-      <ol class="timeline" id="timeline"></ol>
-    </section>
+    <main class="book">
 
-    <footer class="footer">
-      <svg class="wave" width="120" height="12" viewBox="0 0 120 12" aria-hidden="true">
-        <path d="M2 8 Q 12 2, 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 118 8"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <p>由 <span class="footer-hearts" id="footerNames"></span> 一起写的日子</p>
-      <p class="footer-next">下一页，明天见</p>
-    </footer>
-  </main>
+      <!-- ══════════════════════════════════════════════
+           分册 1：首页 · 纪念日与拍立得时间轴
+      ══════════════════════════════════════════════ -->
+      <section class="tab-panel is-active" id="panel-home">
+        <p class="today-line" id="todayLine"></p>
 
-  <script src="data.js"></script>
-  <script>
-    (function () {
-      // 兜底提示：如果 data.js 没加载成功，页面自己说明原因
-      if (typeof OUR_DATA === "undefined") {
-        document.body.insertAdjacentHTML("afterbegin",
-          '<div style="max-width:640px;margin:24px auto 0;padding:14px 20px;background:#F9D8D2;color:#8A3B2E;border-radius:8px;font-size:15px;text-align:center;line-height:1.9">' +
-          '内容加载不出来：data.js 没有找到。<br>请确认 data.js 和 index.html 在同一个文件夹里，再重新打开～' +
-          '</div>');
-        return;
-      }
-      var d = OUR_DATA;
-      var CN_NUM = ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
-      var CN_MONTH = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
-      var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+        <section class="hero">
+          <p class="hero-lead">今天是我们在一起的</p>
+          <div class="day-row">
+            <span class="day-number" id="dayNumber">0</span>
+            <span class="day-unit">天</span>
+          </div>
+          <svg class="wave" width="180" height="12" viewBox="0 0 180 12" aria-hidden="true">
+            <path d="M2 8 Q 14 2, 26 8 T 50 8 T 74 8 T 98 8 T 122 8 T 146 8 T 170 8"
+                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <p class="hero-since" id="sinceLine"></p>
+          <p class="motto" id="mottoLine"></p>
+        </section>
 
-      // 1..39 转中文数字（用于日记抬头）
-      function cnDay(n) {
-        if (n <= 10) return CN_NUM[n];
-        if (n < 20) return "十" + (n % 10 ? CN_NUM[n % 10] : "");
-        if (n === 20) return "二十";
-        if (n < 30) return "二十" + CN_NUM[n % 10];
-        if (n === 30) return "三十";
-        return "三十" + CN_NUM[n % 10];
-      }
+        <aside class="sticky">
+          <span class="tape" aria-hidden="true"></span>
+          <p id="annivLine"></p>
+        </aside>
 
-      var now = new Date();
-      var y = now.getFullYear(), m = now.getMonth(), day = now.getDate();
-      var today = new Date(y, m, day);
+        <!-- 快捷入口小贴纸：快速跳到手机常用操作 -->
+        <div class="quick-strip">
+          <button type="button" class="quick-chip" data-jump="money">💰 记一笔</button>
+          <button type="button" class="quick-chip" data-jump="box">💌 留句悄悄话</button>
+          <button type="button" class="quick-chip" data-jump="wishes">✨ 打卡心愿</button>
+          <button type="button" class="quick-chip" data-jump="travel">🗺️ 看足迹</button>
+        </div>
 
-      // 日记抬头：「十二月二十二日 星期二」
-      document.getElementById("todayLine").textContent =
-        CN_MONTH[m] + "月" + cnDay(day) + "日 星期" + WEEK[now.getDay()];
+        <section>
+          <h2 class="chapter">我们的小事</h2>
+          <div class="filter-bar" id="timelineFilter"></div>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+      </section>
 
-      // 在一起第 X 天（在一起当天算第 1 天）
-      var p = d.startDate.split("-");
-      var start = new Date(+p[0], +p[1] - 1, +p[2]);
-      var days = Math.round((today - start) / 864e5) + 1;
+      <!-- ══════════════════════════════════════════════
+           分册 2：足迹 · 中国点亮地图与复古车票游记
+      ══════════════════════════════════════════════ -->
+      <section class="tab-panel" id="panel-travel">
+        <div class="panel-intro">
+          <h2 class="chapter chapter-top">我们的旅行足迹</h2>
+          <p class="panel-desc">一起走过的山海与城市，每一站都是一张舍不得丢的车票。</p>
+        </div>
 
-      document.getElementById("sinceLine").textContent =
-        "自 " + p[0] + " 年 " + (+p[1]) + " 月 " + (+p[2]) + " 日 · 每天一页";
-      document.getElementById("mottoLine").textContent = d.motto;
+        <div class="stats-row" id="travelStats"></div>
 
-      // 数字滚动（尊重系统"减少动态效果"设置）
-      var numEl = document.getElementById("dayNumber");
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        numEl.textContent = days;
-      } else {
-        var dur = 1400, t0 = performance.now();
-        (function tick(t) {
-          var prog = Math.min((t - t0) / dur, 1);
-          var eased = 1 - Math.pow(1 - prog, 3);
-          numEl.textContent = Math.round(days * eased);
-          if (prog < 1) requestAnimationFrame(tick);
-        })(t0);
-      }
+        <div class="map-paper">
+          <span class="tape map-tape" aria-hidden="true"></span>
+          <div class="map-legend">
+            <span><i class="dot dot-visited"></i>已点亮</span>
+            <span><i class="dot dot-wishlist"></i>下一站想去</span>
+            <span class="map-tip">点击地图圆点定位游记</span>
+          </div>
+          <div class="map-stage" id="chinaMapWrap"></div>
+        </div>
 
-      // 最近的纪念日 → 便利贴
-      var best = null;
-      d.anniversaries.forEach(function (a) {
-        var md = a.date.split("-");
-        var t = new Date(y, +md[0] - 1, +md[1]);
-        if (t.getTime() < today.getTime()) t = new Date(y + 1, +md[0] - 1, +md[1]);
-        var n = Math.round((t - today) / 864e5);
-        if (!best || n < best.n) best = { n: n, a: a };
-      });
-      var annivEl = document.getElementById("annivLine");
-      if (best) {
-        annivEl.textContent = best.n === 0
-          ? "今天是「" + best.a.name + "」，纪念日快乐！"
-          : "距离「" + best.a.name + "」还有 " + best.n + " 天";
-        if (best.n === 0) annivEl.classList.add("is-today");
-      }
+        <div class="filter-bar" id="travelFilter"></div>
+        <div class="ticket-list" id="ticketList"></div>
+      </section>
 
-      // 时间轴
-      var ol = document.getElementById("timeline");
-      ol.innerHTML = d.milestones.map(function (it) {
-        var dt = it.date.replace(/-/g, ".").split(".");
-        var stamp = dt[0] + "<br>" + dt[1] + "." + dt[2];
-        return "<li class='card'>" +
-          "<span class='tape' aria-hidden='true'></span>" +
-          "<span class='stamp'>" + stamp + "</span>" +
-          "<h3>" + it.title + "</h3>" +
-          (it.note ? "<p>" + it.note + "</p>" : "") +
-          "</li>";
-      }).join("");
+      <!-- ══════════════════════════════════════════════
+           分册 3：心愿 · 一起做的 N 件事
+      ══════════════════════════════════════════════ -->
+      <section class="tab-panel" id="panel-wishes">
+        <div class="panel-intro">
+          <h2 class="chapter chapter-top">心愿清单</h2>
+          <p class="panel-desc">把想和你一起做的事写下来，完成一件就盖上一枚红印章。</p>
+        </div>
 
-      // 页脚
-      document.getElementById("footerNames").textContent =
-        d.names[0] + " ♥ " + d.names[1];
-    })();
-  </script>
+        <div class="progress-card" id="wishProgressCard"></div>
+
+        <div class="wish-toolbar">
+          <div class="filter-bar" id="wishFilter"></div>
+          <button type="button" class="btn-soft" id="toggleAddWishBtn">＋ 写新心愿</button>
+        </div>
+
+        <form class="inline-form-card" id="addWishForm" hidden>
+          <div class="form-row">
+            <input type="text" id="wishTitleInput" class="field-input" placeholder="想一起做什么？（例如：去北海道看雪）" maxlength="60" required>
+          </div>
+          <div class="form-row form-row-2">
+            <select id="wishCategoryInput" class="field-input">
+              <option value="旅行">分类：旅行</option>
+              <option value="小家">分类：小家</option>
+              <option value="美食">分类：美食</option>
+              <option value="约会">分类：约会</option>
+              <option value="生活">分类：生活</option>
+            </select>
+            <input type="text" id="wishNoteInput" class="field-input" placeholder="一句补充小备注（可选）" maxlength="100">
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" id="cancelAddWishBtn">取消</button>
+            <button type="submit" class="btn-primary">放进心愿单</button>
+          </div>
+        </form>
+
+        <ul class="wish-list" id="wishList"></ul>
+      </section>
+
+      <!-- ══════════════════════════════════════════════
+           分册 4：小金库 · 梦想储蓄罐与手机随时记账
+      ══════════════════════════════════════════════ -->
+      <section class="tab-panel" id="panel-money">
+        <div class="panel-intro">
+          <h2 class="chapter chapter-top">梦想小金库</h2>
+          <p class="panel-desc">为未来的旅行和小家慢慢攒钱，也记录日常的每一次并肩开销。</p>
+        </div>
+
+        <!-- 储蓄目标进度卡 -->
+        <div class="goals-grid" id="savingsGoalsGrid"></div>
+
+        <!-- 手机随时记一笔 -->
+        <section class="ledger-composer">
+          <span class="tape" aria-hidden="true"></span>
+          <h3 class="sub-heading">✏️ 随手记一笔</h3>
+
+          <div class="seg-group" id="ledgerTypeSeg">
+            <button type="button" class="seg-btn is-active" data-type="saving">🐷 存入小金库</button>
+            <button type="button" class="seg-btn" data-type="expense">🍜 日常支出</button>
+            <button type="button" class="seg-btn" data-type="income">✨ 共同收入</button>
+          </div>
+
+          <form id="ledgerForm">
+            <div class="form-row form-row-2">
+              <div class="field-wrap">
+                <label class="field-label" for="ledgerAmount">金额（元）</label>
+                <input type="number" step="0.01" min="0.01" inputmode="decimal" id="ledgerAmount" class="field-input field-amount" placeholder="0.00" required>
+              </div>
+              <div class="field-wrap" id="ledgerGoalWrap">
+                <label class="field-label" for="ledgerGoal">存入哪个小金库</label>
+                <select id="ledgerGoal" class="field-input"></select>
+              </div>
+              <div class="field-wrap" id="ledgerCategoryWrap" hidden>
+                <label class="field-label" for="ledgerCategory">分类</label>
+                <select id="ledgerCategory" class="field-input">
+                  <option value="约会美食">🍜 约会美食</option>
+                  <option value="旅行交通">🚆 旅行交通</option>
+                  <option value="居家日用">🛒 居家日用</option>
+                  <option value="礼物惊喜">🎁 礼物惊喜</option>
+                  <option value="电影娱乐">🎬 电影娱乐</option>
+                  <option value="共同奖金">✨ 共同收入</option>
+                  <option value="其他">📝 其他</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row form-row-2">
+              <div class="field-wrap">
+                <label class="field-label">是谁记的</label>
+                <div class="who-toggle" id="ledgerWhoToggle"></div>
+              </div>
+              <div class="field-wrap">
+                <label class="field-label" for="ledgerDate">日期</label>
+                <input type="date" id="ledgerDate" class="field-input" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <input type="text" id="ledgerNote" class="field-input" placeholder="写一句备注（例如：蜜月基金加餐 / 平安夜吃火锅）" maxlength="80">
+            </div>
+
+            <button type="submit" class="btn-primary btn-full" id="ledgerSubmitBtn">记进我们的小账本</button>
+          </form>
+        </section>
+
+        <!-- 月度汇总与流水 -->
+        <section class="ledger-history">
+          <div class="ledger-head">
+            <h3 class="sub-heading">📒 账本流水</h3>
+            <select id="ledgerMonthFilter" class="field-input field-compact"></select>
+          </div>
+          <div class="stats-row" id="ledgerSummary"></div>
+          <ul class="ledger-list" id="ledgerList"></ul>
+        </section>
+      </section>
+
+      <!-- ══════════════════════════════════════════════
+           分册 5：杂货铺 · 悄悄话留言、时间胶囊、抽签与兑换券
+      ══════════════════════════════════════════════ -->
+      <section class="tab-panel" id="panel-box">
+        <!-- 子模块 A：手机随时悄悄话留言板 -->
+        <section class="box-section">
+          <h2 class="chapter chapter-top">悄悄话便利贴</h2>
+          <form class="msg-composer" id="msgForm">
+            <div class="msg-meta-row">
+              <div class="who-toggle" id="msgWhoToggle"></div>
+              <div class="color-picker" id="msgColorPicker" aria-label="选择纸条颜色">
+                <button type="button" class="swatch is-active" data-color="yellow" title="奶油黄"></button>
+                <button type="button" class="swatch" data-color="rose" title="干玫瑰"></button>
+                <button type="button" class="swatch" data-color="blue" title="雾蓝"></button>
+                <button type="button" class="swatch" data-color="sage" title="鼠尾草"></button>
+              </div>
+            </div>
+            <textarea id="msgInput" class="field-textarea" rows="3" placeholder="想对对方说点什么？随时留一张小纸条…" maxlength="280" required></textarea>
+            <div class="msg-foot">
+              <span class="msg-count" id="msgCharCount">0 / 280</span>
+              <button type="submit" class="btn-primary" id="msgSubmitBtn">贴上便利贴</button>
+            </div>
+          </form>
+          <div class="notes-wall" id="notesWall"></div>
+        </section>
+
+        <!-- 子模块 B：时间胶囊 / 密语信箱 -->
+        <section class="box-section">
+          <h2 class="chapter">时间胶囊 · 密语信箱</h2>
+          <p class="panel-desc">写给未来的信，到了约定的日子或输入暗号，才会轻轻启封。</p>
+          <div class="capsule-list" id="capsuleList"></div>
+        </section>
+
+        <!-- 子模块 C：手账抽签筒 -->
+        <section class="box-section">
+          <h2 class="chapter">手账抽签筒</h2>
+          <p class="panel-desc">纠结今天吃什么、周末去哪玩？交给命运的签筒来决定！</p>
+          <div class="gacha-card">
+            <span class="tape" aria-hidden="true"></span>
+            <div class="filter-bar gacha-tabs" id="gachaTabs"></div>
+            <div class="gacha-stage">
+              <div class="gacha-tube" id="gachaTube" aria-hidden="true">
+                <div class="tube-sticks">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="tube-body">签</div>
+              </div>
+              <div class="gacha-result" id="gachaResult">
+                <p class="gacha-placeholder">点下面按钮摇出一支签 ✨</p>
+              </div>
+            </div>
+            <div class="gacha-actions">
+              <button type="button" class="btn-primary" id="drawGachaBtn">摇一摇抽一签</button>
+              <button type="button" class="btn-ghost" id="togglePoolBtn">看看签筒里有什么</button>
+            </div>
+            <div class="gacha-pool-view" id="gachaPoolView" hidden></div>
+          </div>
+        </section>
+
+        <!-- 子模块 D：专属兑换券 -->
+        <section class="box-section">
+          <div class="chapter-row">
+            <h2 class="chapter">专属兑换券</h2>
+            <button type="button" class="btn-soft" id="toggleAddCouponBtn">＋ 发新券</button>
+          </div>
+          <p class="panel-desc">随时可向对方出示兑换，点一下就会啪地盖上「已兑换」印章。</p>
+
+          <form class="inline-form-card" id="addCouponForm" hidden>
+            <div class="form-row form-row-2">
+              <input type="text" id="couponTitleInput" class="field-input" placeholder="券名（如：奶茶随叫随到券）" maxlength="30" required>
+              <select id="couponOwnerInput" class="field-input">
+                <option value="双方通用">适用：双方通用</option>
+                <option value="送给小方">适用：送给小方</option>
+                <option value="送给阿威">适用：送给阿威</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <input type="text" id="couponDescInput" class="field-input" placeholder="使用规则说明（例如：随时出示，立刻兑现）" maxlength="80">
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn-ghost" id="cancelAddCouponBtn">取消</button>
+              <button type="submit" class="btn-primary">签发这张券</button>
+            </div>
+          </form>
+
+          <div class="coupon-grid" id="couponGrid"></div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <svg class="wave" width="120" height="12" viewBox="0 0 120 12" aria-hidden="true">
+          <path d="M2 8 Q 12 2, 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 118 8"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p>由 <span class="footer-hearts" id="footerNames"></span> 一起写的日子</p>
+        <p class="footer-next">下一页，明天见</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ══ 照片灯箱弹窗 ══ -->
+  <div class="modal-backdrop" id="lightboxModal" hidden>
+    <div class="lightbox-card">
+      <button type="button" class="modal-close" id="lightboxClose" aria-label="关闭">✕</button>
+      <img id="lightboxImg" src="" alt="">
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+      <div class="lightbox-nav" id="lightboxNav" hidden>
+        <button type="button" class="btn-ghost" id="lightboxPrev">← 上一张</button>
+        <span id="lightboxCounter">1 / 1</span>
+        <button type="button" class="btn-ghost" id="lightboxNext">下一张 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 通用弹窗（心愿打卡 / 胶囊暗号 / 同步与备份） ══ -->
+  <div class="modal-backdrop" id="dialogModal" hidden>
+    <div class="dialog-card">
+      <button type="button" class="modal-close" id="dialogClose" aria-label="关闭">✕</button>
+      <h3 class="dialog-title" id="dialogTitle"></h3>
+      <div class="dialog-body" id="dialogBody"></div>
+    </div>
+  </div>
+
+  <!-- ══ 轻提示 Toast ══ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 脚本按顺序加载（带版本号防止浏览器/微信缓存旧版） -->
+  <script src="data.js?v=20261227d"></script>
+  <script src="supabase-config.js?v=20261227d"></script>
+  <script src="china-map-data.js?v=20261227d"></script>
+  <script src="app.js?v=20261227d"></script>
 </body>
 </html>

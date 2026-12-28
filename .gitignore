@@ -1,0 +1,5 @@
+# 仅保留在本机，不发布到公开仓库
+supabase-schema.sql
+SUPABASE部署指南.md
+.DS_Store
+Thumbs.db
