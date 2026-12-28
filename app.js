@@ -127,16 +127,20 @@
     lightboxIndex: 0,
   };
 
-  // ── 2. Supabase RPC 封装（零外部 SDK 依赖） ─────────────
+  // ── 2. Supabase RPC 封装（零外部 SDK 依赖，兼容 Legacy anon JWT 与新版 sb_publishable key） ─
   function callRpc(fnName, params) {
     var base = SB.url.replace(/\/+$/, "");
+    var key = SB.anonKey.trim();
+    var headers = {
+      apikey: key,
+      "Content-Type": "application/json",
+    };
+    if (key.indexOf("sb_") !== 0) {
+      headers.Authorization = "Bearer " + key;
+    }
     return fetch(base + "/rest/v1/rpc/" + fnName, {
       method: "POST",
-      headers: {
-        apikey: SB.anonKey.trim(),
-        Authorization: "Bearer " + SB.anonKey.trim(),
-        "Content-Type": "application/json",
-      },
+      headers: headers,
       body: JSON.stringify(params || {}),
     }).then(function (res) {
       return res.text().then(function (txt) {
